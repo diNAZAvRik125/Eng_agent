@@ -46,6 +46,26 @@ class EngineeringAssistantTests(unittest.TestCase):
         self.assertIn("comsol", lowered)
         self.assertIn("python", lowered)
 
+    def test_dem_reply_mentions_contact_model_and_calibration(self) -> None:
+        reply = self.agent.respond(
+            "Нужно сделать DEM-модель сыпучего материала и понять, как выбирать контактную модель и калибровку."
+        )
+        lowered = reply.lower()
+        self.assertIn("контакт", lowered)
+        self.assertIn("калибров", lowered)
+        self.assertIn("угол откоса", lowered)
+        self.assertIn("временн", lowered)
+
+    def test_python_cpp_solver_reply_mentions_hybrid_path(self) -> None:
+        reply = self.agent.respond(
+            "Хочу писать solver для математического моделирования на Python и C++. Подскажи, как разделить прототип и высокопроизводительное ядро."
+        )
+        lowered = reply.lower()
+        self.assertIn("python", lowered)
+        self.assertIn("c++", lowered)
+        self.assertIn("прототип", lowered)
+        self.assertIn("ядро", lowered)
+
 
 if __name__ == "__main__":
     unittest.main()

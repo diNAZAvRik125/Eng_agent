@@ -11,10 +11,17 @@ SOFTWARE_PATTERNS: dict[str, tuple[str, ...]] = {
     "Abaqus/CAE": ("abaqus",),
     "COMSOL Multiphysics": ("comsol",),
     "ANSYS Fluent": ("fluent",),
+    "ЛОГОС": ("логос", "logos"),
+    "CADFlo": ("cadflo", "cad flo"),
+    "КОМПАС-3D": ("компас", "kompas-3d", "kompas3d", "компас-3d"),
+    "T-FLEX CAD": ("t-flex", "t flex", "т-flex", "т флекс", "tflex"),
+    "CAE Fidesys": ("fidesys", "cae fidesys", "фидесис"),
     "OpenFOAM": ("openfoam",),
+    "blueCFD-Core": ("bluecfd", "bluecfd-core", "bluecfd core"),
     "MATLAB": ("matlab",),
     "Simulink": ("simulink",),
     "Python": ("python", "numpy", "scipy", "fenics"),
+    "C++": ("c++", "cpp", "cxx", "с++"),
     "PLAXIS": ("plaxis",),
     "PV Elite": ("pv elite",),
 }
@@ -60,10 +67,13 @@ def detect_scenarios(text: str) -> list[str]:
 
 def build_analysis(text: str) -> RequestAnalysis:
     normalized = normalize_text(text)
-    asks_for_code = any(token in normalized for token in ("python", "скрипт", "код", "программа", "автоматиз"))
+    asks_for_code = any(
+        token in normalized
+        for token in ("python", "c++", "cpp", "с++", "скрипт", "код", "программа", "автоматиз", "solver", "солвер")
+    )
     asks_for_software_choice = "какой софт" in normalized or "что лучше" in normalized
-    asks_for_debugging = any(token in normalized for token in ("ошиб", "скачк", "не сход", "сломана", "debug"))
-    asks_for_automation = any(token in normalized for token in ("автоматиз", "200 вариант", "серии расчетов", "batch"))
+    asks_for_debugging = any(token in normalized for token in ("ошиб", "скачк", "не сход", "сломана", "debug", "неустойчив"))
+    asks_for_automation = any(token in normalized for token in ("автоматиз", "200 вариант", "серии расчетов", "batch", "пайплайн"))
     asks_for_certification = any(token in normalized for token in ("asme", "сертифик", "выпускать", "соответствует"))
     mentions_units = bool(re.search(r"\b(кн|н|мм|мпа|гпа|вт|вт/м2к|гц|с)\b", normalized))
 

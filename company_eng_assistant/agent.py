@@ -124,7 +124,7 @@ class EngineeringAssistant:
         if analysis.asks_for_software_choice:
             steps.append("Напишите 2-3 типовых задачи вашей команды, и я соберу shortlist по пакетам с плюсами, минусами и рисками внедрения.")
         elif analysis.asks_for_automation or analysis.asks_for_code:
-            steps.append("Если хотите, следующим сообщением я могу выдать шаблон структуры расчетного проекта и стартовый Python-код под ваш пакет.")
+            steps.append("Если хотите, следующим сообщением я могу выдать шаблон структуры расчетного проекта и стартовый код на Python, C++ или в гибридной схеме Python + C++.")
         else:
             steps.append("Если пришлете геометрию задачи, граничные условия и целевую метрику, я разложу постановку уже без общих мест.")
         if analysis.asks_for_debugging:

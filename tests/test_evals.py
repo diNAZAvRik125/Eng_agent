@@ -20,7 +20,7 @@ class EvalRegressionTests(unittest.TestCase):
     def test_prod_suite_has_no_hard_failures(self) -> None:
         results = evaluate_suite(self.agent, "tests/engineering_assistant_prod_suite.json")
         summary = summarize_results(results)
-        self.assertEqual(summary["cases"], 6)
+        self.assertEqual(summary["cases"], 8)
         self.assertGreaterEqual(summary["average_score"], 10.0)
         self.assertEqual(summary["hard_failures"], 0)
 
