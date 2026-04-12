@@ -9,6 +9,7 @@ def main() -> None:
     suites = [
         "tests/engineering_assistant_eval_suite.json",
         "tests/engineering_assistant_prod_suite.json",
+        "tests/engineering_assistant_user_acceptance_suite.json",
     ]
     for suite in suites:
         results = evaluate_suite(agent, suite)

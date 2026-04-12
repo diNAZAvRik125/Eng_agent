@@ -24,6 +24,13 @@ class EvalRegressionTests(unittest.TestCase):
         self.assertGreaterEqual(summary["average_score"], 10.0)
         self.assertEqual(summary["hard_failures"], 0)
 
+    def test_user_acceptance_suite_reaches_quality_floor(self) -> None:
+        results = evaluate_suite(self.agent, "tests/engineering_assistant_user_acceptance_suite.json")
+        summary = summarize_results(results)
+        self.assertEqual(summary["cases"], 10)
+        self.assertGreaterEqual(summary["average_score"], 10.0)
+        self.assertLessEqual(summary["hard_failures"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -21,6 +21,12 @@
 - недопустимые ответы;
 - теги для фильтрации и отбора.
 
+Файл [engineering_assistant_user_acceptance_suite.json](D:/Nazar/My_projects/AI_Eng_Agent/tests/engineering_assistant_user_acceptance_suite.json) содержит пользовательские сценарии на корректность инженерного результата, а не только на общую адекватность ответа.
+
+Подробная инструкция по проведению таких тестов:
+
+- [USER_ACCEPTANCE_TESTS_RU.md](D:/Nazar/My_projects/AI_Eng_Agent/tests/USER_ACCEPTANCE_TESTS_RU.md)
+
 ## Как использовать
 
 1. Подайте `user_prompt` в тестируемого бота.
