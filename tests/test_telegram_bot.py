@@ -45,6 +45,12 @@ class TelegramBotTests(unittest.TestCase):
         self.assertEqual(self.api.messages[0][0], 77)
         self.assertIn("ansys", self.api.messages[0][1].lower())
 
+    def test_search_command_returns_source_guidance(self) -> None:
+        text = self.bot.build_response_text("/search fluent species transport chemistry", chat_id=1)
+        lowered = text.lower()
+        self.assertIn("ansys help", lowered)
+        self.assertIn("поисковый запрос", lowered)
+
 
 if __name__ == "__main__":
     unittest.main()

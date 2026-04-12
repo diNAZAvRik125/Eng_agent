@@ -13,6 +13,7 @@ class RequestAnalysis:
     intents: list[str] = field(default_factory=list)
     high_stakes: bool = False
     asks_for_code: bool = False
+    asks_for_search: bool = False
     asks_for_software_choice: bool = False
     asks_for_debugging: bool = False
     asks_for_automation: bool = False
@@ -26,6 +27,7 @@ class AgentReply:
     clarifying_questions: list[str] = field(default_factory=list)
     modeling_plan: list[str] = field(default_factory=list)
     software_guidance: list[str] = field(default_factory=list)
+    search_guidance: list[str] = field(default_factory=list)
     verification_steps: list[str] = field(default_factory=list)
     coding_support: list[str] = field(default_factory=list)
     risk_notes: list[str] = field(default_factory=list)
@@ -49,6 +51,10 @@ class AgentReply:
         if self.software_guidance:
             sections.append(
                 "Практика в ПО:\n" + "\n".join(f"- {item}" for item in self.software_guidance)
+            )
+        if self.search_guidance:
+            sections.append(
+                "Где искать и что смотреть:\n" + "\n".join(f"- {item}" for item in self.search_guidance)
             )
         if self.verification_steps:
             sections.append(

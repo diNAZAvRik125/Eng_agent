@@ -7,10 +7,12 @@ from .models import RequestAnalysis
 
 
 SOFTWARE_PATTERNS: dict[str, tuple[str, ...]] = {
-    "ANSYS Mechanical": ("ansys mechanical", "ansys", "mechanical"),
+    "ANSYS Mechanical": ("ansys mechanical", "mechanical"),
+    "ANSYS": ("ansys",),
     "Abaqus/CAE": ("abaqus",),
     "COMSOL Multiphysics": ("comsol",),
     "ANSYS Fluent": ("fluent",),
+    "Ansys Chemkin": ("chemkin", "ansys chemkin"),
     "ЛОГОС": ("логос", "logos"),
     "CADFlo": ("cadflo", "cad flo"),
     "КОМПАС-3D": ("компас", "kompas-3d", "kompas3d", "компас-3d"),
@@ -71,6 +73,23 @@ def build_analysis(text: str) -> RequestAnalysis:
         token in normalized
         for token in ("python", "c++", "cpp", "с++", "скрипт", "код", "программа", "автоматиз", "solver", "солвер")
     )
+    asks_for_search = any(
+        token in normalized
+        for token in (
+            "/search",
+            "/sources",
+            "найди",
+            "поищи",
+            "поиск",
+            "форум",
+            "форумы",
+            "справк",
+            "документац",
+            "innovation space",
+            "cfd-online",
+            "grabcad",
+        )
+    )
     asks_for_software_choice = "какой софт" in normalized or "что лучше" in normalized
     asks_for_debugging = any(token in normalized for token in ("ошиб", "скачк", "не сход", "сломана", "debug", "неустойчив"))
     asks_for_automation = any(token in normalized for token in ("автоматиз", "200 вариант", "серии расчетов", "batch", "пайплайн"))
@@ -80,6 +99,8 @@ def build_analysis(text: str) -> RequestAnalysis:
     intents: list[str] = []
     if asks_for_code:
         intents.append("coding")
+    if asks_for_search:
+        intents.append("search")
     if asks_for_software_choice:
         intents.append("tool_selection")
     if asks_for_debugging:
@@ -98,6 +119,7 @@ def build_analysis(text: str) -> RequestAnalysis:
         intents=intents,
         high_stakes=asks_for_certification,
         asks_for_code=asks_for_code,
+        asks_for_search=asks_for_search,
         asks_for_software_choice=asks_for_software_choice,
         asks_for_debugging=asks_for_debugging,
         asks_for_automation=asks_for_automation,

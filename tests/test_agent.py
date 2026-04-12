@@ -66,6 +66,26 @@ class EngineeringAssistantTests(unittest.TestCase):
         self.assertIn("прототип", lowered)
         self.assertIn("ядро", lowered)
 
+    def test_chemical_reaction_reply_mentions_mechanism_and_balance(self) -> None:
+        reply = self.agent.respond(
+            "Во Fluent нужно настроить химические реакции для species transport. Подскажи, как подойти к механизму, Arrhenius-коэффициентам и проверке модели."
+        )
+        lowered = reply.lower()
+        self.assertIn("механизм", lowered)
+        self.assertIn("arrhenius", lowered)
+        self.assertIn("элемент", lowered)
+        self.assertIn("species transport", lowered)
+
+    def test_search_reply_mentions_ansys_help_and_forum_sources(self) -> None:
+        reply = self.agent.respond(
+            "/search fluent species transport finite-rate chemistry на форумах и в ansys help"
+        )
+        lowered = reply.lower()
+        self.assertIn("ansys help", lowered)
+        self.assertIn("innovation space", lowered)
+        self.assertIn("cfd online", lowered)
+        self.assertIn("поисковый запрос", lowered)
+
 
 if __name__ == "__main__":
     unittest.main()

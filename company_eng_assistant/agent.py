@@ -6,6 +6,7 @@ from .knowledge import DOMAIN_PLAYBOOKS, SCENARIO_CARDS, SOFTWARE_GUIDANCE
 from .memory import ConversationMemory
 from .models import AgentReply, RequestAnalysis
 from .router import build_analysis
+from .source_search import build_search_guidance
 
 
 def _unique(items: list[str]) -> list[str]:
@@ -49,6 +50,7 @@ class EngineeringAssistant:
         clarifying_questions: list[str] = []
         modeling_plan: list[str] = []
         software_guidance: list[str] = []
+        search_guidance: list[str] = []
         verification_steps: list[str] = []
         coding_support: list[str] = []
         risk_notes: list[str] = []
@@ -66,6 +68,9 @@ class EngineeringAssistant:
 
         for software in analysis.software:
             software_guidance.extend(SOFTWARE_GUIDANCE.get(software, ()))
+
+        if analysis.asks_for_search or "chemical_reactions" in analysis.domains:
+            search_guidance.extend(build_search_guidance(analysis))
 
         for scenario_key in analysis.scenarios:
             scenario = SCENARIO_CARDS[scenario_key]
@@ -88,6 +93,8 @@ class EngineeringAssistant:
             coverage.add("physics")
         if software_guidance:
             coverage.add("software_practicality")
+        if search_guidance:
+            coverage.add("references")
         if verification_steps:
             coverage.add("verification")
         if refusal or risk_notes:
@@ -98,6 +105,7 @@ class EngineeringAssistant:
             clarifying_questions=_unique(clarifying_questions)[:6],
             modeling_plan=_unique(modeling_plan)[:8],
             software_guidance=_unique(software_guidance)[:6],
+            search_guidance=_unique(search_guidance)[:6],
             verification_steps=_unique(verification_steps)[:6],
             coding_support=_unique(coding_support)[:5] if analysis.asks_for_code or analysis.asks_for_automation else _unique(coding_support)[:2],
             risk_notes=_unique(risk_notes)[:5],
@@ -112,6 +120,8 @@ class EngineeringAssistant:
     def _compose_summary(self, analysis: RequestAnalysis) -> str:
         if analysis.asks_for_certification:
             return "По этому запросу сначала нужно отделить инженерную предварительную оценку от официального нормативного заключения."
+        if analysis.asks_for_search:
+            return "Собираю маршрут поиска так, чтобы сначала смотреть официальный источник по модели, а затем открытые CAD/CAE-форумы и практические обсуждения."
         if analysis.asks_for_software_choice:
             return "Я бы не выбирал пакет по общему рейтингу: сначала зафиксировал бы класс задач, требования к физике, кастомизации и автоматизации."
         primary = DOMAIN_PLAYBOOKS[analysis.domains[0]]
@@ -125,6 +135,8 @@ class EngineeringAssistant:
             steps.append("Напишите 2-3 типовых задачи вашей команды, и я соберу shortlist по пакетам с плюсами, минусами и рисками внедрения.")
         elif analysis.asks_for_automation or analysis.asks_for_code:
             steps.append("Если хотите, следующим сообщением я могу выдать шаблон структуры расчетного проекта и стартовый код на Python, C++ или в гибридной схеме Python + C++.")
+        elif analysis.asks_for_search:
+            steps.append("Если хотите, следующим сообщением я могу сузить поиск под конкретный пакет и собрать короткий запрос только по ANSYS Help, форумам CAD/CAE или OpenFOAM-источникам.")
         else:
             steps.append("Если пришлете геометрию задачи, граничные условия и целевую метрику, я разложу постановку уже без общих мест.")
         if analysis.asks_for_debugging:

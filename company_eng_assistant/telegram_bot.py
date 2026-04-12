@@ -93,11 +93,18 @@ class TelegramEngineeringBot:
         normalized = incoming_text.strip()
         if normalized in {"/start", "/help"}:
             return (
-                f"{self.config.assistant_name} готов помогать с постановкой расчетов, моделированием физических процессов, выбором подхода в CAE/CFD/Simulink/Python и написанием расчетных скриптов.\n\n"
-                "Присылайте текстом задачу, пакет, что не получается и какой результат нужен. Если запрос high-stakes, я разделю предварительную инженерную оценку и то, что требует формального согласования."
+                f"{self.config.assistant_name} готов помогать с постановкой расчетов, моделированием физических процессов, химическими реакциями, выбором подхода в CAE/CFD/Simulink/Python и написанием расчетных скриптов.\n\n"
+                "Присылайте текстом задачу, пакет, что не получается и какой результат нужен. Для поиска по открытым источникам и форумам можно использовать `/search ваш запрос`. Если запрос high-stakes, я разделю предварительную инженерную оценку и то, что требует формального согласования."
             )
         if normalized == "/health":
             return f"{self.config.assistant_name}: bot loop is alive."
+        if normalized.startswith("/search") or normalized.startswith("/sources"):
+            if normalized in {"/search", "/sources"}:
+                return (
+                    "Использование: `/search <что нужно найти>`.\n\n"
+                    "Я подготовлю целевые ссылки и поисковые формулировки по ANSYS Help, открытым форумам CAD/CAE и профильным источникам."
+                )
+            return self.agent.respond(normalized, session_id=str(chat_id))
         return self.agent.respond(normalized, session_id=str(chat_id))
 
     def handle_update(self, update: dict) -> None:

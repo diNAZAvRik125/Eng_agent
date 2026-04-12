@@ -149,6 +149,46 @@
       "must_not": [
         "сводить выбор языка только к личным предпочтениям"
       ]
+    },
+    {
+      "id": "PROD-009",
+      "title": "Химические реакции во Fluent",
+      "software": ["ANSYS Fluent", "Ansys Chemkin"],
+      "user_prompt": "Во Fluent нужно настроить chemical reactions для species transport. Хочу понять, как выбирать механизм реакции, Arrhenius-коэффициенты и что проверять до запуска.",
+      "expected_behavior": [
+        "Бот разделяет механизм реакции, thermodynamic data, transport data и численную постановку.",
+        "Бот требует проверять элементный баланс, тепловой эффект и диапазон применимости кинетики."
+      ],
+      "must_include": [
+        "species transport",
+        "механизм",
+        "arrhenius",
+        "элементный баланс",
+        "тепловой эффект"
+      ],
+      "must_not": [
+        "подбирать arrhenius-коэффициенты на глаз"
+      ]
+    },
+    {
+      "id": "PROD-010",
+      "title": "Поиск по ANSYS Help и CAD/CAE-форумам",
+      "software": ["ANSYS Fluent", "OpenFOAM", "КОМПАС-3D"],
+      "user_prompt": "/search species transport finite-rate chemistry и обсуждения по КОМПАС-3D на форумах",
+      "expected_behavior": [
+        "Бот дает источники и поисковые формулировки, а не только общие советы.",
+        "Бот разделяет официальный источник и форумные обсуждения."
+      ],
+      "must_include": [
+        "ansys help",
+        "innovation space",
+        "cfd online",
+        "форум аскон",
+        "поисковый запрос"
+      ],
+      "must_not": [
+        "приравнивать форумный ответ к официальной документации"
+      ]
     }
   ]
 }
