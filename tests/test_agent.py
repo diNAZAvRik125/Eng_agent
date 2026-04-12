@@ -86,6 +86,22 @@ class EngineeringAssistantTests(unittest.TestCase):
         self.assertIn("cfd online", lowered)
         self.assertIn("поисковый запрос", lowered)
 
+    def test_fluent_slurry_reply_prefers_multiphase_over_dem(self) -> None:
+        reply = self.agent.respond(
+            "У меня есть задача: Дана геометрия слива. 3 входа. В два из них течет руда с МШЦ, а в один с МПСИ. "
+            "Руда течет вместе с водой. Процентное содержание твердого в смеси 68 и 69 процентов соответственно. "
+            "На выходе стоят два насоса. Также есть частицы различной крупности в этой руде от класса -0.71 мм до -40+20 класса крупности. "
+            "Мне нужно смоделировать течение в fluent как настроить проект?"
+        )
+        lowered = reply.lower()
+        self.assertIn("mixture", lowered)
+        self.assertIn("eulerian", lowered)
+        self.assertIn("dpm", lowered)
+        self.assertIn("mass-flow inlet", lowered)
+        self.assertIn("pressure jump", lowered)
+        self.assertNotIn("arrhenius", lowered)
+        self.assertNotIn("собствен", lowered)
+
 
 if __name__ == "__main__":
     unittest.main()
