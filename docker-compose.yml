@@ -1,0 +1,33 @@
+# Локальный PostgreSQL с расширением pgvector для веб-агента RAG.
+#
+#   Поднять:    docker compose up -d
+#   Статус:     docker compose ps
+#   Логи:       docker compose logs -f db
+#   Остановить: docker compose down        (данные сохранятся в томе pgdata)
+#
+# Образ pgvector/pgvector:pg16 — это обычный PostgreSQL 16 с уже встроенным
+# расширением pgvector. SQL из папки db/init выполняется ОДИН РАЗ при первом
+# создании базы (пока том pgdata пустой).
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    container_name: eng_rag_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: rag
+      POSTGRES_PASSWORD: rag_password
+      POSTGRES_DB: eng_knowledge
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rag -d eng_knowledge"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:
