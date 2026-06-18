@@ -1,0 +1,18 @@
+# Секреты и лишнее — НЕ загружать в Vercel.
+.env
+.git
+.venv
+venv
+__pycache__
+*.pyc
+*.pyo
+
+# Не нужно в рантайме веб-агента
+data
+tests
+company_eng_assistant
+docs
+db
+docker-compose.yml
+.claude
+*.md

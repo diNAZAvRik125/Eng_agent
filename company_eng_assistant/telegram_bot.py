@@ -94,10 +94,18 @@ class TelegramEngineeringBot:
         if normalized in {"/start", "/help"}:
             return (
                 f"{self.config.assistant_name} готов помогать с постановкой расчетов, моделированием физических процессов, химическими реакциями, выбором подхода в CAE/CFD/Simulink/Python и написанием расчетных скриптов.\n\n"
-                "Присылайте текстом задачу, пакет, что не получается и какой результат нужен. Для поиска по открытым источникам и форумам можно использовать `/search ваш запрос`. Если запрос high-stakes, я разделю предварительную инженерную оценку и то, что требует формального согласования."
+                "Присылайте текстом задачу, пакет, что не получается и какой результат нужен. Для ответа по загруженной базе знаний используйте `/kb ваш вопрос`. Для поиска по открытым источникам и форумам — `/search ваш запрос`. Если запрос high-stakes, я разделю предварительную инженерную оценку и то, что требует формального согласования."
             )
         if normalized == "/health":
             return f"{self.config.assistant_name}: bot loop is alive."
+        if normalized.startswith("/kb"):
+            query = normalized[3:].strip()
+            if not query:
+                return (
+                    "Использование: `/kb <вопрос>`.\n\n"
+                    "Я отвечу СТРОГО по загруженной базе знаний (RAG) и покажу источники."
+                )
+            return self._answer_from_kb(query)
         if normalized.startswith("/search") or normalized.startswith("/sources"):
             if normalized in {"/search", "/sources"}:
                 return (
@@ -106,6 +114,34 @@ class TelegramEngineeringBot:
                 )
             return self.agent.respond(normalized, session_id=str(chat_id))
         return self.agent.respond(normalized, session_id=str(chat_id))
+
+    def _answer_from_kb(self, query: str) -> str:
+        """Ответ из базы знаний (RAG). Веб-модуль отдельный: при отсутствии
+        зависимостей/ключей/базы честно сообщаем, а бот продолжает работать."""
+        try:
+            from app.generation import answer_question
+        except Exception:
+            return (
+                "База знаний (RAG) недоступна: не установлен веб-модуль. "
+                "Это отдельная часть продукта — обратитесь к администратору."
+            )
+        try:
+            answer = answer_question(query)
+        except Exception as exc:  # нет ключей/базы/сети
+            LOGGER.warning("KB query failed: %s", exc)
+            return (
+                "Не удалось получить ответ из базы знаний (возможно, не настроены "
+                "ключи или база данных). Обратитесь к администратору."
+            )
+        lines = [answer.text]
+        if answer.sources:
+            seen: list[str] = []
+            for s in answer.sources:
+                if s.citation not in seen:
+                    seen.append(s.citation)
+            lines.append("\nИсточники:")
+            lines.extend(f"- {c}" for c in seen)
+        return "\n".join(lines)
 
     def handle_update(self, update: dict) -> None:
         message = update.get("message") or {}
