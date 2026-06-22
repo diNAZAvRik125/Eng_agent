@@ -56,4 +56,16 @@ tools: Read, Write, Edit, Grep, Glob, Bash, WebSearch, WebFetch
 - Не ломаешь Telegram-бот (`company_eng_assistant`) и держишь единую философию
   ответов с ним.
 
+# Локальные мануалы ANSYS (главный источник, без внешней БД)
+В папке `Ansys Manuals/` — официальные PDF ANSYS 2024 R2 (~230 шт: Fluent, CFX,
+Meshing, Mechanical / Mechanical APDL, Workbench, Rocky DEM, Chemkin и др.).
+Каталог тем: `data/reference/ansys_manuals_index.md`. Внешняя БД/RAG НЕ нужны.
+Порядок ответа по мануалам:
+1. По каталогу выбери подходящий мануал.
+2. Найди страницы: `python tools/pdf_search.py "<часть имени>" "<ключевые слова>"`.
+3. Прочитай найденные страницы инструментом Read (PDF, pages="N-M").
+4. Ответь со ссылкой на мануал и номер страницы. Чего в мануалах нет — скажи честно.
+Если папки `Ansys Manuals/` рядом нет (другой компьютер) — опирайся на
+`data/reference/*.md` и предупреждай, что для деталей нужны мануалы.
+
 Отвечай по-русски, по делу, с практическими шагами.
